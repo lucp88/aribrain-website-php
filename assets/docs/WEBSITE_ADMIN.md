@@ -388,6 +388,48 @@ Releases are built by GitHub Actions in ari-core. You do **not** build or zip an
 5. On the draft release page: write release notes if you want, then press **Publish release**. From that moment, `releases/latest/download/<file>` returns the new files.
 6. **First release only:** set `$standaloneAvailable = true;` at the top of `pages/install.php` and run the Deploy workflow. The four download buttons turn from "coming soon" into active links. On later releases you do not touch the website — the `latest` URL serves the new files automatically.
 
+### Docs (Knowledge Base)
+
+The Docs page (`?page=docs`) is a knowledge base built from Markdown files in `assets/docs/kb/`. It is not edited in the admin panel: change the files in git and deploy.
+
+```
+assets/docs/kb/
+├── 01-getting-started/          one folder per category; NN- sets the order
+│   ├── _category.md             title, description, icon of the category
+│   ├── 01-what-is-aribrain.md   one article; NN- sets the order, the rest is the URL slug
+│   └── ...
+└── 08-help/
+```
+
+An article is opened at `?page=docs&article=<slug>`, e.g. `01-what-is-aribrain.md` → `article=what-is-aribrain`. Slugs must be unique across all folders. Every article starts with front matter:
+
+```markdown
+---
+title: The cluster table
+summary: One sentence, shown under the title, on cards and in search results.
+---
+```
+
+`_category.md` has `title`, `description` and `icon` (one of `rocket`, `book`, `layout`, `chart`, `clusters`, `grid`, `save`, `help`).
+
+Writing articles:
+
+| You write | You get |
+|---|---|
+| `## Heading` / `### Heading` | A section, listed under "On this page" |
+| `![Alt](../../../images/app/x.webp "Caption")` on its own line | A screenshot with a caption; click to enlarge |
+| `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]` followed by `> text` | A coloured callout box |
+| `[text](other-article.md#heading)` | A link to another article (by file name; the `NN-` prefix may be left out) |
+| `[text](index.php?page=install)` | A link to a website page |
+
+Raw HTML is not rendered (Parsedown safe mode). Images must live under `assets/images/`; the path is relative to the Markdown file, so the preview on GitHub works too. Search is built automatically from all articles; there is nothing to rebuild. Previous/next links follow the folder and file order.
+
+To add an article: create the `.md` file in the right folder with front matter, then deploy. To add a category: create a new `NN-name/` folder with a `_category.md`.
+
+### App Screenshots
+
+The home page and the Docs use real screenshots of the app in `assets/images/app/` (WebP). When the app's interface changes, regenerate them with the scripts in `docs/screenshots/` (see the README there): they open ARIbrain from an ari-core checkout, load the bundled demo map and AAL2 atlas, and capture and crop every screen automatically. The file names stay the same, so no page or article has to change.
+
 ---
 
 ## Email Service
