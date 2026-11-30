@@ -1,12 +1,18 @@
 <?php
 $pageTitle = 'Installation';
 
-// Standalone macOS app: published as an asset on the ari-core GitHub Releases.
-// Keep the asset name the same for every release, so "latest/download" always
-// serves the newest build. Set $standaloneAvailable to true once a release has it.
+// Standalone apps: published as assets on the ari-core GitHub Releases.
+// The four files below always arrive together in the same release (built by CI),
+// so one $standaloneAvailable flag covers them all. Set it to true after
+// publishing the first release. The file names are fixed in the ari-core
+// workflow — keep them in sync with .github/workflows/build-standalone.yml.
 $standaloneAvailable = false;
-$standaloneFile = 'ARIbrain-macOS-AppleSilicon.zip';
-$standaloneUrl = GITHUB_URL . '/releases/latest/download/' . $standaloneFile;
+$standaloneDownloads = [
+    ['label' => 'Mac — Apple Silicon (M1 or newer)', 'file' => 'ARIbrain-macOS-AppleSilicon.zip', 'os' => 'mac'],
+    ['label' => 'Mac — Intel',                        'file' => 'ARIbrain-macOS-Intel.zip',        'os' => 'mac'],
+    ['label' => 'Windows 10 / 11 (64-bit)',           'file' => 'ARIbrain-Windows.zip',            'os' => 'win'],
+    ['label' => 'Linux (64-bit, Ubuntu 22.04 or newer)', 'file' => 'ARIbrain-Linux.tar.gz',        'os' => 'linux'],
+];
 $releasesUrl = GITHUB_URL . '/releases';
 
 $installSh = 'https://raw.githubusercontent.com/AriBrain/ari-core/main/install.sh';
@@ -32,7 +38,7 @@ $osIcon = [
             <div class="install-nav">
                 <h3>Quick Navigation</h3>
                 <a href="#choose" class="install-nav-item">Choose a method</a>
-                <a href="#standalone" class="install-nav-item">Standalone app (macOS)</a>
+                <a href="#standalone" class="install-nav-item">Standalone app</a>
                 <a href="#installer" class="install-nav-item">Installer script</a>
                 <a href="#developers" class="install-nav-item">From source (developers)</a>
                 <a href="#troubleshooting" class="install-nav-item">Troubleshooting</a>
@@ -43,11 +49,11 @@ $osIcon = [
                     <h2>Choose a method</h2>
                     <div class="install-routes">
                         <a href="#standalone" class="install-route">
-                            <span class="install-route-badge">Easiest on a Mac</span>
-                            <span class="install-route-icons"><?php echo $osIcon['apple']; ?></span>
+                            <span class="install-route-badge">Easiest</span>
+                            <span class="install-route-icons"><?php echo $osIcon['apple'] . $osIcon['linux'] . $osIcon['windows']; ?></span>
                             <h3>Standalone app</h3>
-                            <p>Download, drag to Applications, open. Python and everything else is included.</p>
-                            <span class="install-route-meta">macOS · Apple Silicon</span>
+                            <p>Download, unpack, open. Python and everything else is included.</p>
+                            <span class="install-route-meta">macOS · Windows · Linux</span>
                         </a>
                         <a href="#installer" class="install-route">
                             <span class="install-route-icons"><?php echo $osIcon['apple'] . $osIcon['linux'] . $osIcon['windows']; ?></span>
@@ -69,17 +75,17 @@ $osIcon = [
                 <!-- ============================ Standalone ============================ -->
                 <div id="standalone" class="install-section">
                     <h2>
-                        <span class="install-os-icons"><?php echo $osIcon['apple']; ?></span>
-                        Standalone app (macOS)
+                        <span class="install-os-icons"><?php echo $osIcon['apple'] . $osIcon['linux'] . $osIcon['windows']; ?></span>
+                        Standalone app
                     </h2>
-                    <p>A ready-to-run Mac application. No terminal, no Python installation needed.</p>
+                    <p>A ready-to-run application for macOS, Windows and Linux. No terminal, no Python installation needed.</p>
 
                     <div class="install-callout">
                         <strong>Before you start</strong>
                         <ul>
-                            <li>The app runs on Macs with <strong>Apple Silicon</strong> (M1 or newer). On an Intel Mac, use the <a href="#installer">installer script</a>.</li>
-                            <li>The app is not yet signed with an Apple Developer certificate. macOS will warn you the first time you open it; step 3 shows how to open it anyway.</li>
-                            <li>The download is large (the installed app is about 1 GB).</li>
+                            <li><strong>Which Mac do I have?</strong> Apple menu → <em>About This Mac</em>. "Chip: Apple M…" means Apple Silicon; "Processor: Intel…" means Intel. Pick the matching download.</li>
+                            <li>The app is not yet signed with an Apple Developer certificate (macOS) or an Authenticode certificate (Windows). The first time you open it, the operating system will warn you; step 3 shows how to open it anyway.</li>
+                            <li>The download is large (about 1 GB unpacked).</li>
                         </ul>
                     </div>
 
@@ -89,12 +95,26 @@ $osIcon = [
                             <div class="step-content">
                                 <h4>Download ARIbrain</h4>
                                 <?php if ($standaloneAvailable): ?>
-                                    <p>Download the latest version for Mac:</p>
-                                    <a href="<?php echo htmlspecialchars($standaloneUrl); ?>" class="btn btn-primary">Download for Mac (Apple Silicon)</a>
+                                    <p>Pick the one that matches your system:</p>
+                                    <div class="install-downloads">
+                                        <?php foreach ($standaloneDownloads as $d): ?>
+                                            <a href="<?php echo htmlspecialchars(GITHUB_URL . '/releases/latest/download/' . $d['file']); ?>" class="btn btn-primary install-download-btn">
+                                                <span class="install-download-icon"><?php echo $osIcon[$d['os'] === 'mac' ? 'apple' : ($d['os'] === 'win' ? 'windows' : 'linux')]; ?></span>
+                                                <span><?php echo htmlspecialchars($d['label']); ?></span>
+                                            </a>
+                                        <?php endforeach; ?>
+                                    </div>
                                     <p class="step-note">Release notes and earlier versions: <a href="<?php echo htmlspecialchars($releasesUrl); ?>" target="_blank" rel="noopener">GitHub Releases</a>.</p>
                                 <?php else: ?>
                                     <p>The first standalone release is being prepared and will appear here soon. Until then, use the <a href="#installer">installer script</a>.</p>
-                                    <span class="btn btn-outline install-btn-disabled" aria-disabled="true">Download for Mac — coming soon</span>
+                                    <div class="install-downloads">
+                                        <?php foreach ($standaloneDownloads as $d): ?>
+                                            <span class="btn btn-outline install-btn-disabled install-download-btn" aria-disabled="true">
+                                                <span class="install-download-icon"><?php echo $osIcon[$d['os'] === 'mac' ? 'apple' : ($d['os'] === 'win' ? 'windows' : 'linux')]; ?></span>
+                                                <span><?php echo htmlspecialchars($d['label']); ?> — coming soon</span>
+                                            </span>
+                                        <?php endforeach; ?>
+                                    </div>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -102,8 +122,19 @@ $osIcon = [
                         <div class="install-step">
                             <div class="step-number">2</div>
                             <div class="step-content">
-                                <h4>Move it to Applications</h4>
-                                <p>Double-click the downloaded <code>.zip</code> file to unpack it, then drag <strong>ARIbrain.app</strong> into your <strong>Applications</strong> folder.</p>
+                                <h4>Unpack and place it</h4>
+                                <h5 class="install-platform-heading"><?php echo $osIcon['apple']; ?> macOS (both Apple Silicon and Intel)</h5>
+                                <p>Double-click the downloaded <code>.zip</code> to unpack it, then drag <strong>ARIbrain.app</strong> into your <strong>Applications</strong> folder. Requires macOS 11 (Big Sur) or newer.</p>
+
+                                <h5 class="install-platform-heading"><?php echo $osIcon['windows']; ?> Windows 10 / 11 (64-bit)</h5>
+                                <p>Right-click the downloaded <code>.zip</code> → <strong>Extract All…</strong>. You get a folder called <code>ARIbrain</code>. Keep that folder together — the <code>.exe</code> inside it will not run on its own.</p>
+
+                                <h5 class="install-platform-heading"><?php echo $osIcon['linux']; ?> Linux (64-bit, Ubuntu 22.04 or newer, or a similarly recent distro)</h5>
+                                <p>Unpack in a terminal:</p>
+                                <div class="code-block">
+                                    <pre><code><span class="prompt">$</span> tar -xzf ARIbrain-Linux.tar.gz</code></pre>
+                                </div>
+                                <p>You get an <code>ARIbrain</code> folder. Move it wherever you like; keep the folder together.</p>
                             </div>
                         </div>
 
@@ -111,13 +142,25 @@ $osIcon = [
                             <div class="step-number">3</div>
                             <div class="step-content">
                                 <h4>Open it the first time</h4>
+
+                                <h5 class="install-platform-heading"><?php echo $osIcon['apple']; ?> macOS</h5>
                                 <p>Double-click ARIbrain. macOS will say it could not verify the app: click <strong>Done</strong>. Then:</p>
                                 <ol class="install-substeps">
                                     <li>Open <strong>System Settings → Privacy &amp; Security</strong>.</li>
                                     <li>Scroll down to <strong>Security</strong>: you will see that ARIbrain was blocked. Click <strong>Open Anyway</strong>.</li>
                                     <li>Confirm with your password and click <strong>Open</strong>.</li>
                                 </ol>
-                                <p class="step-note">You only have to do this once. On macOS 14 (Sonoma) and earlier you can also Control-click the app, choose Open, then Open again.</p>
+                                <p class="step-note">You only have to do this once. On macOS 12 and earlier you can also Control-click the app, choose Open, then Open again.</p>
+
+                                <h5 class="install-platform-heading"><?php echo $osIcon['windows']; ?> Windows</h5>
+                                <p>Open the <code>ARIbrain</code> folder and double-click <strong>ARIbrain.exe</strong>. Windows SmartScreen will show <strong>"Windows protected your PC"</strong>: click <strong>More info</strong>, then <strong>Run anyway</strong>. You only have to do this once.</p>
+
+                                <h5 class="install-platform-heading"><?php echo $osIcon['linux']; ?> Linux</h5>
+                                <p>From the folder:</p>
+                                <div class="code-block">
+                                    <pre><code><span class="prompt">$</span> ./ARIbrain/ARIbrain</code></pre>
+                                </div>
+                                <p>Needs a desktop session with OpenGL. If the window doesn't appear, run it from a terminal so you can see the error.</p>
                             </div>
                         </div>
 
@@ -125,7 +168,7 @@ $osIcon = [
                             <div class="step-number">4</div>
                             <div class="step-content">
                                 <h4>Updating</h4>
-                                <p>Download the new version and replace ARIbrain.app in your Applications folder.</p>
+                                <p>Download the new version and replace the app (macOS) or the <code>ARIbrain</code> folder (Windows and Linux).</p>
                             </div>
                         </div>
                     </div>
@@ -387,12 +430,30 @@ $osIcon = [
                     </div>
 
                     <div class="troubleshoot-item">
-                        <h4>"You can't open the application" on an Intel Mac</h4>
-                        <p>The standalone app is built for Apple Silicon. Use the <a href="#installer">installer script</a> instead.</p>
+                        <h4>Wrong Mac version: "Bad CPU type" or "You can't open the application"</h4>
+                        <p>You downloaded the wrong Mac build. Check Apple menu → <em>About This Mac</em> for your chip, then download the other Mac file (Apple Silicon or Intel).</p>
                     </div>
 
                     <div class="troubleshoot-item">
-                        <h4>The app closes right after opening</h4>
+                        <h4>Windows SmartScreen blocks ARIbrain.exe</h4>
+                        <p>Expected the first time, because the app is not signed with an Authenticode certificate yet. Click <strong>More info → Run anyway</strong>.</p>
+                    </div>
+
+                    <div class="troubleshoot-item">
+                        <h4>Windows: the app closes immediately</h4>
+                        <p>Run it from a Command Prompt or PowerShell so you can see the error:</p>
+                        <p><code>cd path\to\ARIbrain &amp;&amp; ARIbrain.exe</code></p>
+                        <p>If the message mentions a missing DLL, make sure you kept the whole <code>ARIbrain</code> folder together. Attach the output when you report the issue.</p>
+                    </div>
+
+                    <div class="troubleshoot-item">
+                        <h4>Linux: nothing happens / "cannot load library"</h4>
+                        <p>Run <code>./ARIbrain/ARIbrain</code> from a terminal to see the error. On minimal installs, the usual missing pieces are OpenGL and the Qt xcb platform libraries:</p>
+                        <p><code>sudo apt install libgl1 libegl1 libxcb-cursor0 libxkbcommon-x11-0</code></p>
+                    </div>
+
+                    <div class="troubleshoot-item">
+                        <h4>The app closes right after opening (macOS)</h4>
                         <p>Error logs are written to <code>~/Library/Logs/ARIbrain/</code>. Please attach them when you report the issue.</p>
                     </div>
 

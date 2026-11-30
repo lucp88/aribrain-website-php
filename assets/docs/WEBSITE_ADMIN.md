@@ -358,19 +358,35 @@ The content fields for pages, use cases, and news posts support HTML. Common pat
 <p>See our <a href="https://github.com/AriBrain/ari-core">GitHub repository</a>.</p>
 ```
 
-### Installation Page and the Mac Download
+### Installation Page and the Standalone Downloads
 
-`pages/install.php` (not editable in the admin panel) describes three ways to install ARIbrain: the standalone macOS app, the installer script and installing from source.
+`pages/install.php` (not editable in the admin panel) describes three ways to install ARIbrain: the standalone app, the installer script and installing from source.
 
-The standalone app is not hosted on this website. It is a file on the **ari-core GitHub Releases**, and the download button links to `https://github.com/AriBrain/ari-core/releases/latest/download/ARIbrain-macOS-AppleSilicon.zip`.
+The four standalone files are not hosted on this website. They live on the **ari-core GitHub Releases**, and the download buttons link to `https://github.com/AriBrain/ari-core/releases/latest/download/<file>`:
 
-To publish a new version of the app:
-1. In ari-core, build the app (see `docs/BUILD_INSTRUCTIONS.md`) and zip it **with `ditto`**. Plain `zip -r` can break the app's signature, and macOS then reports the app as "damaged":
+| Platform | File |
+|---|---|
+| macOS, Apple Silicon (M1 and newer) | `ARIbrain-macOS-AppleSilicon.zip` |
+| macOS, Intel | `ARIbrain-macOS-Intel.zip` |
+| Windows 10 / 11 (64-bit) | `ARIbrain-Windows.zip` |
+| Linux (64-bit, Ubuntu 22.04 or newer) | `ARIbrain-Linux.tar.gz` |
+
+The file names are fixed in the ari-core build workflow — do not rename them. See `AriBrain/ari-core → docs/BUILD_INSTRUCTIONS.md` for the build details.
+
+#### Publishing a new release
+
+Releases are built by GitHub Actions in ari-core. You do **not** build or zip anything by hand, and you do **not** create the tag from GitHub's "Draft a new release" page — the workflow creates the release itself.
+
+1. Merge your changes into `main` in ari-core.
+2. Push a version tag from the repo:
    ```bash
-   cd dist && ditto -c -k --keepParent ARIbrain.app ARIbrain-macOS-AppleSilicon.zip
+   git tag v0.1.0
+   git push origin v0.1.0
    ```
-2. On GitHub: ari-core → Releases → Draft a new release. Create a tag (e.g. `v0.1.0`) and attach the zip. Keep the file name exactly `ARIbrain-macOS-AppleSilicon.zip`, so the website button always serves the newest release.
-3. The first time only: set `$standaloneAvailable = true;` at the top of `pages/install.php` and deploy. Until then, the button shows "coming soon".
+3. The `build-standalone` workflow builds the four files on their respective runners. Only if **all four** succeed, it creates a **draft release** with the tag name and attaches the files.
+4. Download the four files from the draft release and test them (at least open each on the matching OS).
+5. On the draft release page: write release notes if you want, then press **Publish release**. From that moment, `releases/latest/download/<file>` returns the new files.
+6. **First release only:** set `$standaloneAvailable = true;` at the top of `pages/install.php` and run the Deploy workflow. The four download buttons turn from "coming soon" into active links. On later releases you do not touch the website — the `latest` URL serves the new files automatically.
 
 ---
 
