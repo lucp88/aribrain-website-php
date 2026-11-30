@@ -4,10 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="ARIbrain - All-Resolutions Inference for fMRI. Advanced neuroimaging analysis with True Discovery Proportion estimation.">
+    <meta name="description" content="<?php echo htmlspecialchars($pageDescription ?? 'ARIbrain - All-Resolutions Inference for fMRI. Advanced neuroimaging analysis with True Discovery Proportion estimation.'); ?>">
     <meta name="keywords" content="fMRI, neuroimaging, brain analysis, TDP, All-Resolutions Inference, neuroscience, open source">
     <meta name="author" content="Leiden University">
-    <title><?php echo isset($pageTitle) ? $pageTitle . ' | ' . SITE_NAME : SITE_NAME . ' - ' . SITE_TAGLINE; ?></title>
+    <title><?php echo htmlspecialchars(isset($pageTitle) ? $pageTitle . ' | ' . SITE_NAME : SITE_NAME . ' - ' . SITE_TAGLINE); ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">

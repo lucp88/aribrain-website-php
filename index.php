@@ -36,6 +36,12 @@ if (!in_array($page, $validPages, true)) {
 
 $currentPage = $page;
 
+// Render the page before the header, so a page can set $pageTitle and
+// $pageDescription for the <head>.
+ob_start();
+require __DIR__ . '/pages/' . $page . '.php';
+$pageContent = ob_get_clean();
+
 require_once __DIR__ . '/includes/header.php';
-require_once __DIR__ . '/pages/' . $page . '.php';
+echo $pageContent;
 require_once __DIR__ . '/includes/footer.php';

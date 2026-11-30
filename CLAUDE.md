@@ -20,7 +20,7 @@ Full admin/deployment guide: `assets/docs/WEBSITE_ADMIN.md` (keep it in sync wit
 │   ├── sanitize.php          # sanitize_html() for CMS HTML output
 │   ├── navigation.php        # Header nav items ($navItems, dropdown groups, $navCta)
 │   ├── assets.php            # asset_url(): CSS/JS links with ?v=<mtime> cache-busting
-│   ├── docs-renderer.php     # USER_GUIDE.md -> Docs page (uses vendor/Parsedown.php)
+│   ├── kb.php                # Docs knowledge base: loads/renders assets/docs/kb/*.md (uses vendor/Parsedown.php)
 │   ├── maintenance.php       # 503 page while /.maintenance exists (checked in bootstrap.php)
 │   ├── auth-layout-start.php / auth-layout-end.php   # Shared layout for login/password pages
 │   ├── header.php / footer.php                       # Public site layout
@@ -43,12 +43,14 @@ Full admin/deployment guide: `assets/docs/WEBSITE_ADMIN.md` (keep it in sync wit
 ├── setup-database.php        # One-time DB setup (git-ignored; delete after use)
 ├── deploy/migrate.php        # Migration runner, only on the server during a deploy (as _deploy/)
 ├── .github/                  # workflows/deploy.yml + scripts/deploy.sh
-├── docs/                     # Internal docs, never deployed (DEPLOYMENT.md/.pdf: deploy process explained, Dutch)
+├── docs/                     # Internal docs, never deployed (DEPLOYMENT.md/.pdf: deploy process explained, Dutch; screenshots/: app screenshot scripts)
 └── assets/
     ├── css/style.css, admin.css
     ├── js/main.js
-    ├── docs/USER_GUIDE.md, WEBSITE_ADMIN.md
-    └── images/ (team/ = uploaded team photos)
+    ├── js/kb.js              # Docs search, lightbox, "On this page" highlight
+    ├── docs/kb/              # Docs articles (Markdown), one folder per category
+    ├── docs/WEBSITE_ADMIN.md
+    └── images/ (app/ = app screenshots, team/ = uploaded team photos)
 ```
 
 ## Routing
@@ -110,8 +112,14 @@ mysql -u admin_peek -p -h 127.0.0.1 aribrain_db
 2. Add `'admin/newpage'` to `$standalonePages` in `index.php`
 3. Add the link in `includes/admin/sidebar.php` (and optionally a dashboard card)
 
-### Docs Page (User Guide)
-`pages/docs.php` renders `assets/docs/USER_GUIDE.md` (Parsedown 1.8.0 in `includes/vendor/`, safe mode) via `includes/docs-renderer.php`: `##` headings become sections + sidebar links, tables/lists get the `docs-*` classes. To change the guide, edit the Markdown only; it is live after the next deploy.
+### Docs Page (Knowledge Base)
+`pages/docs.php` is a knowledge base: `?page=docs` shows the home (search, category cards), `?page=docs&article=<slug>` one article. Articles are Markdown in `assets/docs/kb/NN-category/NN-slug.md` with front matter (`title`, `summary`); `_category.md` holds the category's `title`, `description`, `icon`. `includes/kb.php` renders them (Parsedown 1.8.0, safe mode) and adds: figures with captions for images on their own line (paths relative to the .md, must resolve under `assets/images/`), `> [!NOTE|TIP|IMPORTANT|WARNING]` callouts, `[x](other.md#anchor)` links between articles, heading ids + "On this page". Search is client-side over a JSON index embedded in the page. Format details: `assets/docs/WEBSITE_ADMIN.md` → Docs. To change the docs, edit the Markdown only.
+
+### App Screenshots
+`assets/images/app/*.webp` (home page + docs) are generated from the real app by `docs/screenshots/capture.py` + `process.py` (README there; needs an ari-core checkout with its `.venv`). Keep file names stable when regenerating.
+
+### Page Title
+Pages are rendered before `header.php` (output buffered in `index.php`), so a page can set `$pageTitle` and `$pageDescription` for the `<head>`.
 
 ### Sending Email
 Use `send_branded_email()` from `includes/mail.php` (PHP `mail()`, works on Vimexx). Don't copy the HTML template.

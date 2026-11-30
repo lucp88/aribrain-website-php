@@ -154,4 +154,34 @@ document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('.feature-card, .stat-item, .workflow-steps li').forEach(el => {
         observer.observe(el);
     });
+
+    // Home page "See it in action": tabs with arrow-key navigation.
+    document.querySelectorAll('[data-showcase]').forEach(showcase => {
+        const tabs = Array.from(showcase.querySelectorAll('[role="tab"]'));
+
+        function select(tab, focus) {
+            tabs.forEach(t => {
+                const selected = t === tab;
+                t.classList.toggle('active', selected);
+                t.setAttribute('aria-selected', selected ? 'true' : 'false');
+                t.tabIndex = selected ? 0 : -1;
+                document.getElementById(t.getAttribute('aria-controls')).hidden = !selected;
+            });
+            if (focus) tab.focus();
+        }
+
+        tabs.forEach((tab, i) => {
+            tab.addEventListener('click', () => select(tab, false));
+            tab.addEventListener('keydown', e => {
+                const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+                if (e.key in keys) {
+                    e.preventDefault();
+                    select(tabs[(i + keys[e.key] + tabs.length) % tabs.length], true);
+                } else if (e.key === 'Home' || e.key === 'End') {
+                    e.preventDefault();
+                    select(tabs[e.key === 'Home' ? 0 : tabs.length - 1], true);
+                }
+            });
+        });
+    });
 });
