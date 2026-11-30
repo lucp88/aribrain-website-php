@@ -8,10 +8,10 @@ $pageTitle = 'Installation';
 // workflow — keep them in sync with .github/workflows/build-standalone.yml.
 $standaloneAvailable = false;
 $standaloneDownloads = [
-    ['label' => 'Mac — Apple Silicon (M1 or newer)', 'file' => 'ARIbrain-macOS-AppleSilicon.zip', 'os' => 'mac'],
-    ['label' => 'Mac — Intel',                        'file' => 'ARIbrain-macOS-Intel.zip',        'os' => 'mac'],
-    ['label' => 'Windows 10 / 11 (64-bit)',           'file' => 'ARIbrain-Windows.zip',            'os' => 'win'],
-    ['label' => 'Linux (64-bit, Ubuntu 22.04 or newer)', 'file' => 'ARIbrain-Linux.tar.gz',        'os' => 'linux'],
+    ['title' => 'macOS',   'subtitle' => 'Apple Silicon (M1 or newer)', 'file' => 'ARIbrain-macOS-AppleSilicon.zip', 'os' => 'mac'],
+    ['title' => 'macOS',   'subtitle' => 'Intel',                        'file' => 'ARIbrain-macOS-Intel.zip',        'os' => 'mac'],
+    ['title' => 'Windows', 'subtitle' => '10 / 11 (64-bit)',             'file' => 'ARIbrain-Windows.zip',            'os' => 'win'],
+    ['title' => 'Linux',   'subtitle' => 'Ubuntu 22.04+ (64-bit)',       'file' => 'ARIbrain-Linux.tar.gz',           'os' => 'linux'],
 ];
 $releasesUrl = GITHUB_URL . '/releases';
 
@@ -94,27 +94,44 @@ $osIcon = [
                             <div class="step-number">1</div>
                             <div class="step-content">
                                 <h4>Download ARIbrain</h4>
-                                <?php if ($standaloneAvailable): ?>
-                                    <p>Pick the one that matches your system:</p>
-                                    <div class="install-downloads">
-                                        <?php foreach ($standaloneDownloads as $d): ?>
-                                            <a href="<?php echo htmlspecialchars(GITHUB_URL . '/releases/latest/download/' . $d['file']); ?>" class="btn btn-primary install-download-btn">
-                                                <span class="install-download-icon"><?php echo $osIcon[$d['os'] === 'mac' ? 'apple' : ($d['os'] === 'win' ? 'windows' : 'linux')]; ?></span>
-                                                <span><?php echo htmlspecialchars($d['label']); ?></span>
-                                            </a>
-                                        <?php endforeach; ?>
-                                    </div>
-                                    <p class="step-note">Release notes and earlier versions: <a href="<?php echo htmlspecialchars($releasesUrl); ?>" target="_blank" rel="noopener">GitHub Releases</a>.</p>
-                                <?php else: ?>
+                                <?php if (!$standaloneAvailable): ?>
                                     <p>The first standalone release is being prepared and will appear here soon. Until then, use the <a href="#installer">installer script</a>.</p>
-                                    <div class="install-downloads">
-                                        <?php foreach ($standaloneDownloads as $d): ?>
-                                            <span class="btn btn-outline install-btn-disabled install-download-btn" aria-disabled="true">
-                                                <span class="install-download-icon"><?php echo $osIcon[$d['os'] === 'mac' ? 'apple' : ($d['os'] === 'win' ? 'windows' : 'linux')]; ?></span>
-                                                <span><?php echo htmlspecialchars($d['label']); ?> — coming soon</span>
+                                <?php else: ?>
+                                    <p>Pick the one that matches your system:</p>
+                                <?php endif; ?>
+
+                                <div class="install-downloads">
+                                    <?php foreach ($standaloneDownloads as $d): ?>
+                                        <?php
+                                            $iconKey = $d['os'] === 'mac' ? 'apple' : ($d['os'] === 'win' ? 'windows' : 'linux');
+                                            $href = GITHUB_URL . '/releases/latest/download/' . $d['file'];
+                                            $tag = $standaloneAvailable ? 'a' : 'div';
+                                            $cls = 'install-download-card' . ($standaloneAvailable ? '' : ' install-download-card--soon');
+                                            $attrs = $standaloneAvailable
+                                                ? ' href="' . htmlspecialchars($href) . '"'
+                                                : ' aria-disabled="true"';
+                                        ?>
+                                        <<?php echo $tag . $attrs; ?> class="<?php echo $cls; ?>">
+                                            <span class="install-download-icon install-download-icon--<?php echo $d['os']; ?>">
+                                                <?php echo $osIcon[$iconKey]; ?>
                                             </span>
-                                        <?php endforeach; ?>
-                                    </div>
+                                            <span class="install-download-text">
+                                                <span class="install-download-title"><?php echo htmlspecialchars($d['title']); ?></span>
+                                                <span class="install-download-sub"><?php echo htmlspecialchars($d['subtitle']); ?></span>
+                                            </span>
+                                            <?php if ($standaloneAvailable): ?>
+                                                <span class="install-download-cta" aria-hidden="true">
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v14"/><path d="m6 11 6 6 6-6"/><path d="M5 21h14"/></svg>
+                                                </span>
+                                            <?php else: ?>
+                                                <span class="install-download-badge">Coming soon</span>
+                                            <?php endif; ?>
+                                        </<?php echo $tag; ?>>
+                                    <?php endforeach; ?>
+                                </div>
+
+                                <?php if ($standaloneAvailable): ?>
+                                    <p class="step-note">Release notes and earlier versions: <a href="<?php echo htmlspecialchars($releasesUrl); ?>" target="_blank" rel="noopener">GitHub Releases</a>.</p>
                                 <?php endif; ?>
                             </div>
                         </div>
