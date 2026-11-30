@@ -6,7 +6,7 @@ $pageTitle = 'Installation';
 // so one $standaloneAvailable flag covers them all. Set it to true after
 // publishing the first release. The file names are fixed in the ari-core
 // workflow — keep them in sync with .github/workflows/build-standalone.yml.
-$standaloneAvailable = false;
+$standaloneAvailable = true;
 $standaloneDownloads = [
     ['title' => 'macOS',   'subtitle' => 'Apple Silicon (M1 or newer)', 'file' => 'ARIbrain-macOS-AppleSilicon.zip', 'os' => 'mac'],
     ['title' => 'macOS',   'subtitle' => 'Intel',                        'file' => 'ARIbrain-macOS-Intel.zip',        'os' => 'mac'],
