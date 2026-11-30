@@ -18,14 +18,5 @@ define('DEPLOY_TOKEN', '');
 // Default: a folder "aribrain-backups" next to the web root (e.g. domains/aribrain.eu/aribrain-backups).
 // define('BACKUP_DIR', '/home/youruser/domains/aribrain.eu/aribrain-backups');
 
-$navItems = [
-    ['title' => 'Home', 'url' => 'index.php', 'page' => 'home'],
-    ['title' => 'ARIbrain', 'url' => 'index.php?page=product', 'page' => 'product'],
-    ['title' => 'Use Cases', 'url' => 'index.php?page=use-cases', 'page' => 'use-cases'],
-    ['title' => 'Installation', 'url' => 'index.php?page=install', 'page' => 'install'],
-    ['title' => 'Docs', 'url' => 'index.php?page=docs', 'page' => 'docs'],
-    ['title' => 'Publications', 'url' => 'index.php?page=publications', 'page' => 'publications'],
-    ['title' => 'About', 'url' => 'index.php?page=about', 'page' => 'about'],
-    ['title' => 'Nieuws', 'url' => 'index.php?page=blog', 'page' => 'blog'],
-    ['title' => 'Forum', 'url' => 'index.php?page=forum', 'page' => 'forum'],
-];
+// The header navigation is defined in includes/navigation.php (deployed with the code).
+// An old $navItems array in config.php is no longer used and can be removed.

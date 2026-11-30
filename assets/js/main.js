@@ -6,14 +6,76 @@ document.addEventListener('DOMContentLoaded', function() {
     function closeMenu() {
         mainNav.classList.remove('active');
         mobileMenuToggle.classList.remove('active');
+        mobileMenuToggle.setAttribute('aria-expanded', 'false');
+        mobileMenuToggle.setAttribute('aria-label', 'Open menu');
         document.body.style.overflow = '';
     }
-    
+
     function openMenu() {
         mainNav.classList.add('active');
         mobileMenuToggle.classList.add('active');
+        mobileMenuToggle.setAttribute('aria-expanded', 'true');
+        mobileMenuToggle.setAttribute('aria-label', 'Close menu');
         document.body.style.overflow = 'hidden';
     }
+
+    // Dropdowns in the main navigation (desktop). In the mobile menu they are plain groups.
+    const dropdowns = document.querySelectorAll('.nav-dropdown');
+    const isDesktop = () => window.innerWidth > 1024;
+    const canHover = window.matchMedia('(hover: hover)').matches;
+
+    function setDropdown(dropdown, open) {
+        dropdown.classList.toggle('open', open);
+        dropdown.querySelector('.nav-dropdown-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function closeDropdowns(except) {
+        dropdowns.forEach(d => { if (d !== except) setDropdown(d, false); });
+    }
+
+    dropdowns.forEach(dropdown => {
+        const toggle = dropdown.querySelector('.nav-dropdown-toggle');
+
+        toggle.addEventListener('click', function(e) {
+            if (!isDesktop()) return;
+            e.stopPropagation();
+            const open = !dropdown.classList.contains('open');
+            closeDropdowns(dropdown);
+            setDropdown(dropdown, open);
+        });
+
+        if (canHover) {
+            dropdown.addEventListener('mouseenter', function() {
+                if (!isDesktop()) return;
+                closeDropdowns(dropdown);
+                setDropdown(dropdown, true);
+            });
+            dropdown.addEventListener('mouseleave', function() {
+                if (isDesktop()) setDropdown(dropdown, false);
+            });
+        }
+
+        // Close when keyboard focus leaves the dropdown.
+        dropdown.addEventListener('focusout', function(e) {
+            if (!dropdown.contains(e.relatedTarget)) setDropdown(dropdown, false);
+        });
+    });
+
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.nav-dropdown')) closeDropdowns();
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key !== 'Escape') return;
+        const openDropdown = document.querySelector('.nav-dropdown.open');
+        if (openDropdown) {
+            setDropdown(openDropdown, false);
+            openDropdown.querySelector('.nav-dropdown-toggle').focus();
+        } else if (mainNav && mainNav.classList.contains('active')) {
+            closeMenu();
+            mobileMenuToggle.focus();
+        }
+    });
     
     if (mobileMenuToggle && mainNav) {
         mobileMenuToggle.addEventListener('click', function() {

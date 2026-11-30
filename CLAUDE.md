@@ -9,7 +9,7 @@ Full admin/deployment guide: `assets/docs/WEBSITE_ADMIN.md` (keep it in sync wit
 ```
 ├── index.php                 # Router (?page=), gate, logout
 ├── config/
-│   ├── config.php            # Site settings, nav items, DB credentials (git-ignored)
+│   ├── config.php            # Site settings, DB credentials (git-ignored)
 │   ├── config.example.php    # Template for config.php
 │   └── database.php          # PDO singleton
 ├── includes/
@@ -18,6 +18,8 @@ Full admin/deployment guide: `assets/docs/WEBSITE_ADMIN.md` (keep it in sync wit
 │   ├── auth.php              # Auth class (login, roles, tokens) — single `users` table
 │   ├── mail.php              # send_branded_email(), send_invitation_email(), send_password_reset_email()
 │   ├── sanitize.php          # sanitize_html() for CMS HTML output
+│   ├── navigation.php        # Header nav items ($navItems, dropdown groups, $navCta)
+│   ├── assets.php            # asset_url(): CSS/JS links with ?v=<mtime> cache-busting
 │   ├── docs-renderer.php     # USER_GUIDE.md -> Docs page (uses vendor/Parsedown.php)
 │   ├── maintenance.php       # 503 page while /.maintenance exists (checked in bootstrap.php)
 │   ├── auth-layout-start.php / auth-layout-end.php   # Shared layout for login/password pages
@@ -101,7 +103,7 @@ mysql -u admin_peek -p -h 127.0.0.1 aribrain_db
 ### Adding a New Public Page
 1. Create `pages/newpage.php`
 2. Add to `$validPages` in `index.php`
-3. Add to `$navItems` in `config/config.php` (and `config.example.php`)
+3. Add it to `$navItems` in `includes/navigation.php` (top level or inside a dropdown group)
 
 ### Adding a New Admin Page
 1. Create `pages/admin/newpage.php`: require `includes/bootstrap.php`, call `requireAdminPanel()`/`requireAdmin()`, set `$adminTitle` + `$activePage`, wrap content in `includes/admin/layout-start.php` / `layout-end.php`
